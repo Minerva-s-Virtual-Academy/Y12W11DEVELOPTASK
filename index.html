@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Develop Task: 2D Lists, Records and Tuples</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --navy: #1f4e79;
+    --navy-light: #eaf2fb;
+    --line: #c9d9ea;
+    --text: #2d3b45;
+    --code-bg: #f4f6f8;
+    --code-border: #d0d7de;
+    --green: #2e7d32;
+    --green-bg: #f3faf1;
+    --green-border: #b7d3b0;
+    --red: #b3261e;
+    --red-bg: #fdf1f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 {
+    color: var(--navy);
+    font-size: 1.6rem;
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h2 {
+    color: var(--navy);
+    font-size: 1.25rem;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 4px;
+    margin-top: 36px;
+  }
+  .instruction {
+    background: var(--navy-light);
+    border-left: 5px solid var(--navy);
+    padding: 10px 14px;
+  }
+  .status {
+    font-size: 0.9rem;
+    color: #5a6b78;
+    margin: 8px 0 0;
+  }
+  .question { margin: 22px 0 28px; }
+  .question > p { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: var(--code-bg);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace;
+    overflow-x: auto;
+    margin: 6px 0;
+  }
+  pre code { background: none; padding: 0; }
+
+  /* Sandbox */
+  .sandbox {
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .sandbox-head {
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    font-weight: bold;
+  }
+  .sandbox textarea {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    border: 0;
+    border-bottom: 1px solid var(--code-border);
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    background: #fbfcfd;
+    color: #1b1f23;
+    tab-size: 4;
+  }
+  .sandbox textarea:focus { outline: 2px solid #7aa7d6; outline-offset: -2px; }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #f7f9fb;
+    border-bottom: 1px solid var(--code-border);
+  }
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    padding: 6px 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .run { background: var(--navy); color: #fff; }
+  .run:hover { background: #163a5a; }
+  .check { background: var(--green); color: #fff; }
+  .check:hover { background: #22602a; }
+  .reset { background: #fff; color: var(--text); border-color: var(--code-border); }
+  .reset:hover { background: #eef1f4; }
+  .output {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    min-height: 44px;
+    background: #1e2329;
+    color: #e6edf3;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output.error { color: #ffb4ab; }
+  .feedback {
+    display: none;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    border-top: 1px solid var(--code-border);
+  }
+  .feedback.pass { display: block; background: var(--green-bg); color: var(--green); }
+  .feedback.fail { display: block; background: var(--red-bg); color: var(--red); }
+  .hint { font-size: 0.8rem; color: #5a6b78; margin: 4px 0 0; }
+
+  details {
+    border: 1px solid var(--green-border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    background: var(--green-bg);
+    margin-top: 10px;
+  }
+  summary { cursor: pointer; font-weight: bold; color: var(--green); }
+  ol { margin-top: 0; }
+  a { color: var(--navy); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.35rem; }
+    .buttons button { flex: 1 1 auto; }
+  }
+
+  .status { font-size: 0.9rem; color: #5a6b78; margin: 8px 0 0; }
+  .feedback { white-space: pre-wrap; }
+  .feedback.fail { font-family: Consolas, "Courier New", monospace; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  p code, li code { overflow-wrap: anywhere; }
+  .sandbox textarea { white-space: pre; overflow-x: auto; }
+
+  details.reveal { border: 1px solid #b7d3b0; background: #f3faf1; }
+  details.reveal summary { color: #2e7d32; }
+  details.reveal.locked { border-color: #d0d7de; background: #f7f9fb; }
+  details.reveal.locked summary { color: #5a6b78; }
+  details.reveal.locked summary::after { content: "  🔒"; }
+  .lock-note { display: none; margin: 6px 0 0; color: #5a6b78; }
+  details.reveal.locked.show-note + .lock-note { display: block; }
+  .reveal-body .label { font-weight: bold; color: #2e7d32; }
+  .answer-box { margin: 10px 0; }
+  .answer-box label { display: block; font-weight: bold; color: #1f4e79; margin-bottom: 4px; }
+  .answer-box textarea {
+    display: block; width: 100%; min-height: 110px; box-sizing: border-box;
+    border: 2px dashed #9dbbd8; border-radius: 6px; background: #fffdf5;
+    padding: 10px; font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; line-height: 1.5;
+    resize: vertical; color: #1b1f23;
+  }
+  .answer-box textarea:focus { outline: none; border-style: solid; border-color: #1f4e79; }
+  .copy-panel { border: 1px solid #c9d9ea; border-radius: 6px; padding: 6px 16px 14px; background: #eaf2fb; }
+  .copy-msg { min-height: 1.4em; margin: 8px 0 0; font-weight: bold; color: #2e7d32; }
+  table.mini { border-collapse: collapse; margin: 6px 0 10px; font-size: 0.95rem; }
+  table.mini th, table.mini td { border: 1px solid #d0d7de; padding: 4px 10px; text-align: left; }
+  table.mini th { background: #eaf2fb; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>🧠 Develop Task: 2D Lists, Records and Tuples</h1>
+<p class="instruction"><strong>Instruction:</strong> Answer each of the 10 short questions below. Write your prediction or explanation in the <strong>✏️ Your answer</strong> box first, then test your idea in the Python sandbox. Use <strong>✔ Check my code</strong> where it appears. Then open <strong>▶ Show answer</strong> under the question to check your work. It unlocks once you have had a go. (Estimated Time: 35 minutes)</p>
+<p class="status" id="py-status">⏳ Loading Python… the first run can take a few seconds.</p>
+
+<h2>Progress Tracker</h2>
+<ul>
+  <li>1. 2D Lists (Questions 1–3)</li>
+  <li>2. Records (Questions 4–6)</li>
+  <li>3. Tuples (Questions 7–8)</li>
+  <li>📝 Exam-Style Questions (Questions 9–10)</li>
+</ul>
+
+<!-- ================= SECTION 1 ================= -->
+<h2>1. 2D Lists</h2>
+
+<div class="question">
+  <p><strong>🛠️ Question 1:</strong> This 2D list stores a game of noughts and crosses. Predict all four values printed, then run the code to check. Remember: <strong>row first, then column</strong>.</p>
+  <div class="answer-box">
+    <label for="ans1">✏️ Your answer</label>
+    <textarea id="ans1" class="ans" data-q="1" rows="5" spellcheck="false" placeholder="Write what you think each of the 4 lines will print."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false">board = [["X", "O", "X"],
+         ["O", "X", " "],
+         [" ", "O", "O"]]
+print(board[1][1])
+print(board[2][0] == " ")
+print(len(board))
+print(board[0])</textarea>
+  </div>
+  <details class="reveal locked" data-q="1">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>X
+True
+3
+['X', 'O', 'X']</code></pre>
+<ul>
+  <li><code>board[1][1]</code> is row 1, column 1: the centre square, <code>X</code>.</li>
+  <li><code>board[2][0]</code> is row 2, column 0, which holds a space, so the comparison is <code>True</code>.</li>
+  <li><code>len(board)</code> counts the <strong>rows</strong>: 3.</li>
+  <li>One index gives a whole row: <code>board[0]</code> is the top row.</li>
+</ul>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 2:</strong> This program should print the height in the <strong>last row, last column</strong>. Run it, name the error, then fix the program. Can you find two different ways to fix it?</p>
+  <div class="answer-box">
+    <label for="ans2">✏️ Your answer</label>
+    <textarea id="ans2" class="ans" data-q="2" rows="5" spellcheck="false" placeholder="Name the error, explain why it happens, and write your two fixes."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false">heights = [[150, 162, 171],
+           [158, 149, 166]]
+print(heights[2][3])</textarea>
+  </div>
+  <details>
+    <summary>💡 Need a hint?</summary>
+    <p>How many rows are there, and what is the index of the last one? A negative index can also help.</p>
+  </details>
+  <details class="reveal locked" data-q="2">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<p>It raises <strong><code>IndexError: list index out of range</code></strong>. There are only 2 rows (index 0 and 1) and 3 columns (index 0 to 2), so <code>[2][3]</code> does not exist.</p>
+<p>Either fix prints <strong>166</strong>:</p>
+<pre><code>print(heights[1][2])     # row 1, column 2
+print(heights[-1][-1])   # last row, last item</code></pre>
+<p>The negative-index version still works if more rows or columns are added later.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 3:</strong> Each row holds the goals a team scored in three matches. Use <strong>two loops</strong> to work out:</p>
+  <ol>
+    <li><code>total_goals</code>: the total of every number in the table</li>
+    <li><code>zero_matches</code>: how many matches ended with <strong>0</strong> goals</li>
+  </ol>
+  <div class="sandbox" data-q="3" data-check="q3" data-verify="Check my code">
+<textarea spellcheck="false">goals = [[2, 0, 1],
+         [3, 1, 4],
+         [0, 0, 2]]
+
+# Work out total_goals and zero_matches below
+
+
+print(total_goals, zero_matches)</textarea>
+  </div>
+  <details>
+    <summary>💡 Need a hint?</summary>
+    <p>Set both variables to 0 <strong>before</strong> the loops. The outer loop picks each row; the inner loop visits each number in that row.</p>
+  </details>
+  <details class="reveal locked" data-q="3">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>total_goals = 0
+zero_matches = 0
+for row in goals:
+    for g in row:
+        total_goals = total_goals + g
+        if g == 0:
+            zero_matches = zero_matches + 1
+print(total_goals, zero_matches)</code></pre>
+<p><span class="label">Output:</span> <code>13 3</code></p>
+<p>Both variables start at 0 <strong>before</strong> the loops. The outer loop picks each team’s row, and the inner loop visits each match in that row. The three zeros are at <code>[0][1]</code>, <code>[2][0]</code> and <code>[2][1]</code>.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<!-- ================= SECTION 2 ================= -->
+<h2>2. Records</h2>
+
+<div class="question">
+  <p><strong>🛠️ Question 4:</strong> Each record holds a film’s code, title and running time in minutes. Predict all four values printed.</p>
+  <div class="answer-box">
+    <label for="ans4">✏️ Your answer</label>
+    <textarea id="ans4" class="ans" data-q="4" rows="5" spellcheck="false" placeholder="Write what you think each of the 4 lines will print."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false"># fields: code, title, minutes
+films = [["F01", "Up", 96],
+         ["F02", "Coco", 105],
+         ["F03", "Soul", 100]]
+print(films[1][1])
+print(films[2][2] - films[0][2])
+print(len(films[0]))
+print(films[0])</textarea>
+  </div>
+  <details class="reveal locked" data-q="4">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>Coco
+4
+3
+['F01', 'Up', 96]</code></pre>
+<ul>
+  <li><code>films[1][1]</code> is record 1, field 1: the title of the second film.</li>
+  <li><code>films[2][2] - films[0][2]</code> is 100 − 96 = 4 minutes.</li>
+  <li><code>len(films[0])</code> counts the <strong>fields</strong> in one record: code, title and minutes.</li>
+  <li><code>films[0]</code> is the whole first record.</li>
+</ul>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 5:</strong> The cinema adds a film and corrects one running time. Predict what is printed after these changes.</p>
+  <div class="answer-box">
+    <label for="ans5">✏️ Your answer</label>
+    <textarea id="ans5" class="ans" data-q="5" rows="5" spellcheck="false" placeholder="Write what you think each of the 3 lines will print."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false"># fields: code, title, minutes
+films = [["F01", "Up", 96],
+         ["F02", "Coco", 105],
+         ["F03", "Soul", 100]]
+films.append(["F04", "Wish", 95])
+films[0][2] = 98
+print(len(films))
+print(films[0])
+print(films[-1][1])</textarea>
+  </div>
+  <details class="reveal locked" data-q="5">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>4
+['F01', 'Up', 98]
+Wish</code></pre>
+<p><code>append()</code> adds a whole new record to the end, so there are now 4. <code>films[0][2] = 98</code> changes one field in the first record and leaves the rest alone. <code>films[-1]</code> is the last record, and field 1 is its title.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 6:</strong> Use the <strong>find-the-largest</strong> pattern from the lesson to find the longest film. Store its <strong>title</strong> in a variable called <code>longest_title</code>. Do not use <code>max()</code>.</p>
+  <div class="sandbox" data-q="6" data-check="q6" data-verify="Check my code">
+<textarea spellcheck="false"># fields: code, title, minutes
+films = [["F01", "Up", 96],
+         ["F02", "Coco", 105],
+         ["F03", "Soul", 100]]
+
+# Find the longest film and store its title in longest_title
+
+
+print(longest_title)</textarea>
+  </div>
+  <details>
+    <summary>💡 Need a hint?</summary>
+    <p>Start with <code>best = films[0]</code> as the best so far. Compare the minutes field, <code>films[i][2]</code>, with <code>best[2]</code>.</p>
+  </details>
+  <details class="reveal locked" data-q="6">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>best = films[0]
+for i in range(1, len(films)):
+    if films[i][2] &gt; best[2]:
+        best = films[i]
+longest_title = best[1]
+print(longest_title)</code></pre>
+<p><span class="label">Output:</span> <code>Coco</code></p>
+<p>This is the find-the-largest pattern, but the “best so far” is a whole <strong>record</strong>, so you can read any of its fields at the end. Compare the minutes (field 2), then store the title (field 1). Keeping the position, <code>best_index</code>, and using <code>films[best_index][1]</code> is also correct.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<!-- ================= SECTION 3 ================= -->
+<h2>3. Tuples</h2>
+
+<div class="question">
+  <p><strong>🛠️ Question 7:</strong> A screen size is stored as a tuple. Predict all five values printed.</p>
+  <div class="answer-box">
+    <label for="ans7">✏️ Your answer</label>
+    <textarea id="ans7" class="ans" data-q="7" rows="5" spellcheck="false" placeholder="Write what you think each of the 5 lines will print."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false">size = (1920, 1080)
+print(size[1])
+print(len(size))
+print(list(size))
+print(type((7)))
+print(type((7,)))</textarea>
+  </div>
+  <details class="reveal locked" data-q="7">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>1080
+2
+[1920, 1080]
+&lt;class 'int'&gt;
+&lt;class 'tuple'&gt;</code></pre>
+<ul>
+  <li>A tuple uses indexes just like a list: <code>size[1]</code> is 1080.</li>
+  <li><code>list(size)</code> makes a list holding the same values.</li>
+  <li><code>(7)</code> is just the number 7 in brackets, an <code>int</code>. The <strong>comma</strong> is what makes <code>(7,)</code> a tuple.</li>
+</ul>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 8:</strong> This program tries to change the screen width to 1280. Run it, name the error and explain why it happens. Then write a line that gives <code>size</code> the new value <strong>(1280, 720)</strong> correctly.</p>
+  <div class="answer-box">
+    <label for="ans8">✏️ Your answer</label>
+    <textarea id="ans8" class="ans" data-q="8" rows="5" spellcheck="false" placeholder="Name the error, explain why it happens, and write the line that gives size the value (1280, 720)."></textarea>
+  </div>
+  <div class="sandbox">
+<textarea spellcheck="false">size = (1920, 1080)
+size[0] = 1280
+print(size)</textarea>
+  </div>
+  <details class="reveal locked" data-q="8">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<p>It raises <strong><code>TypeError: 'tuple' object does not support item assignment</code></strong>. A tuple is <strong>immutable</strong>: once it is made, its items cannot be changed.</p>
+<p>Make a new tuple and store it in the same variable:</p>
+<pre><code>size = (1280, 720)
+print(size)       # (1280, 720)</code></pre>
+<p>That is why tuples suit data that should stay fixed, like a screen size or a position. If the values need to change often, use a list instead.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<!-- ================= EXAM STYLE ================= -->
+<h2>📝 International A-Level Exam-Style Questions</h2>
+<p>These questions are styled like Edexcel Unit 2 practical problems. Your subroutines must <strong>return</strong> their answers, not print them.</p>
+
+<div class="question">
+  <p><strong>🛠️ Question 9:</strong> A teacher stores quiz marks in a 2D list: each <strong>row</strong> is a student and each <strong>column</strong> is a quiz. Write a subroutine <code>class_average(p_marks, p_col)</code> that returns the average mark for <strong>one quiz</strong> (one column) across all students.</p>
+  <p>For the data below, <code>class_average(quiz, 1)</code> returns <code>7.25</code>, because (9 + 5 + 8 + 7) ÷ 4 = 7.25.</p>
+  <div class="sandbox" data-q="9" data-check="q9" data-verify="Check my code">
+<textarea spellcheck="false">def class_average(p_marks, p_col):
+    # Write your subroutine here
+    return 0
+
+
+quiz = [[7, 9, 6],
+        [8, 5, 10],
+        [6, 8, 9],
+        [9, 7, 8]]
+
+print(class_average(quiz, 1))   # 7.25
+print(class_average(quiz, 0))</textarea>
+  </div>
+  <details>
+    <summary>💡 Need a hint?</summary>
+    <p>You only need <strong>one</strong> loop: for each row, add <code>row[p_col]</code> to a total. Divide by the number of rows, <code>len(p_marks)</code>.</p>
+  </details>
+  <details class="reveal locked" data-q="9">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>def class_average(p_marks, p_col):
+    total = 0
+    for row in p_marks:
+        total = total + row[p_col]
+    return total / len(p_marks)</code></pre>
+<p><span class="label">Output:</span> <code>class_average(quiz, 1)</code> gives <code>7.25</code>, and <code>class_average(quiz, 0)</code> gives <code>7.5</code> ((7 + 8 + 6 + 9) ÷ 4).</p>
+<p>To go <strong>down a column</strong>, loop through the rows and take the same field, <code>row[p_col]</code>, from each one. Divide by <code>len(p_marks)</code>, the number of rows.</p>
+<p><span class="label">Marking points:</span> total starts at 0; one loop over every row; <code>row[p_col]</code> added each time; divides by the number of rows; returns the result rather than printing it.</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<div class="question">
+  <p><strong>🛠️ Question 10:</strong> A shop stores its stock as records: <code>[code, name, price]</code>. Write a subroutine <code>price_range(p_items)</code> that returns a <strong>tuple</strong> holding the name of the <strong>cheapest</strong> item and the name of the <strong>most expensive</strong> item, in that order. If two items share a price, keep the first one.</p>
+  <div class="sandbox" data-q="10" data-check="q10" data-verify="Check my code">
+<textarea spellcheck="false">def price_range(p_items):
+    # Write your subroutine here
+    return ("", "")
+
+
+# fields: code, name, price
+stock = [["P1", "Pen", 1.2],
+         ["P2", "Ruler", 0.8],
+         ["P3", "Glue", 2.5],
+         ["P4", "Tape", 1.9]]
+
+print(price_range(stock))   # ('Ruler', 'Glue')</textarea>
+  </div>
+  <details>
+    <summary>💡 Need a hint?</summary>
+    <p>Use the find-the-largest pattern twice in one loop: keep a cheapest-so-far record and a dearest-so-far record, both starting as <code>p_items[0]</code>. Use <code>&lt;</code> and <code>&gt;</code>, not <code>&lt;=</code>, so the first item wins a tie.</p>
+  </details>
+  <details class="reveal locked" data-q="10">
+    <summary>▶ Show answer</summary>
+    <div class="reveal-body">
+<pre><code>def price_range(p_items):
+    cheapest = p_items[0]
+    dearest = p_items[0]
+    for i in range(1, len(p_items)):
+        if p_items[i][2] &lt; cheapest[2]:
+            cheapest = p_items[i]
+        if p_items[i][2] &gt; dearest[2]:
+            dearest = p_items[i]
+    return (cheapest[1], dearest[1])</code></pre>
+<p><span class="label">Output:</span> <code>('Ruler', 'Glue')</code></p>
+<p>One loop runs the find-the-largest pattern twice: once with <code>&lt;</code> for the cheapest and once with <code>&gt;</code> for the most expensive. Using <code>&lt;</code> and <code>&gt;</code> (not <code>&lt;=</code> and <code>&gt;=</code>) keeps the <strong>first</strong> item when two prices are equal. The round brackets return the two names as a <strong>tuple</strong>.</p>
+<p><span class="label">Marking points:</span> both “best so far” values start at the first record; every other record is compared; the price field (index 2) is compared; the name field (index 1) is returned; the result is a tuple in the right order (cheapest, then most expensive).</p>
+    </div>
+  </details>
+  <p class="lock-note">🔒 Have a go first: write your answer or run your code, then the answer unlocks.</p>
+</div>
+
+<h2>📋 Finished?</h2>
+<div class="copy-panel">
+  <p>Your answers are saved in this browser as you type. Press the button to copy all your answers and your code from Questions 3, 6, 9 and 10, then paste them into your Canvas submission or your notes.</p>
+  <div class="buttons" style="border:0;background:none;padding:0">
+    <button class="run" id="copy-all">📋 Copy all my answers</button>
+    <button class="reset" id="clear-all">🗑 Clear my answers</button>
+  </div>
+  <p id="copy-msg" class="copy-msg" role="status"></p>
+</div>
+
+<h2>🔗 Further Reading &amp; Syllabus Resource Links</h2>
+<ul>
+  <li><a href="https://docs.python.org/3/tutorial/datastructures.html#more-on-lists" target="_blank" rel="noopener">Official Python Tutorial: More on Lists</a> - Every list method, with examples.</li>
+  <li><a href="https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences" target="_blank" rel="noopener">Official Python Tutorial: Tuples and Sequences</a> - A short introduction to tuples.</li>
+</ul>
+
+</div>
+
+<!-- Python marking code: runs the student's code in a fresh namespace and checks the results -->
+<script type="text/python" id="checker">
+import io, json, re, traceback, contextlib, copy
+
+class StudentError(Exception):
+    pass
+
+class AltError(Exception):
+    pass
+
+TIPS = [
+    ("list index out of range", "Tip: that index does not exist. Rows and columns both start at 0."),
+    ("does not support item assignment", "Tip: a tuple cannot be changed. Make a new tuple instead."),
+    ("division by zero", "Tip: check you divide by the number of rows, len(p_marks)."),
+    ("is not defined", "Tip: check the name is spelt exactly as in the question, and that it is created before it is used."),
+]
+
+def _format_error(e):
+    if isinstance(e, SyntaxError):
+        return f"Line {e.lineno}: {type(e).__name__}: {e.msg}"
+    line = None
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == "<student>":
+            line = fr.lineno
+    where = f"Line {line}: " if line else ""
+    msg = f"{where}{type(e).__name__}: {e}"
+    for key, tip in TIPS:
+        if key in str(e):
+            msg += "\n" + tip
+            break
+    return msg
+
+def run_student(code):
+    """Used by the Run button. Returns an error message, or an empty string."""
+    try:
+        exec(compile(code, "<student>", "exec"), {"__name__": "__main__"})
+        return ""
+    except Exception as e:
+        return _format_error(e)
+
+def _run(code):
+    ns = {"__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(code, "<student>", "exec"), ns)
+    except Exception as e:
+        raise StudentError(_format_error(e))
+    return ns
+
+def _run_alt(code):
+    try:
+        return _run(code)
+    except StudentError as e:
+        raise AltError("Your code works for this data, but it crashed when the checker tried different data:\n"
+                       + str(e) + "\nAvoid fixed numbers: use len() so your code works for any size.")
+
+def _swap(code, var, literal):
+    """Replace the starting value of a variable (even a list written over several lines)."""
+    m = re.search(rf"^([ \t]*){var}[ \t]*=[ \t]*", code, flags=re.M)
+    if not m:
+        return None
+    start, i = m.start(), m.end()
+    if i < len(code) and code[i] in "[(":
+        depth = 0
+        j = i
+        while j < len(code):
+            if code[j] in "[(":
+                depth += 1
+            elif code[j] in "])":
+                depth -= 1
+                if depth == 0:
+                    j += 1
+                    break
+            j += 1
+        end = j
+    else:
+        end = code.find("\n", i)
+        end = len(code) if end == -1 else end
+    return code[:start] + f"{m.group(1)}{var} = {literal}" + code[end:]
+
+def _r(ok, msg):
+    return json.dumps({"ok": ok, "msg": msg})
+
+def _call(fn, *args):
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return fn(*copy.deepcopy(args)), None
+    except Exception as e:
+        return None, _format_error(e)
+
+HARDCODED = ("Your code works for this data, but not when the starting values change. "
+             "Calculate from the list instead of typing in the answer.")
+
+# ---------- Question 3 ----------
+def _q3(grid):
+    total = zeros = 0
+    for row in grid:
+        for g in row:
+            total += g
+            if g == 0:
+                zeros += 1
+    return total, zeros
+
+def check_q3(code):
+    ns = _run(code)
+    for n in ("total_goals", "zero_matches"):
+        if n not in ns:
+            return _r(False, f"No variable called {n} was found. Check the spelling.")
+    want = _q3([[2, 0, 1], [3, 1, 4], [0, 0, 2]])
+    if ns["total_goals"] != want[0]:
+        return _r(False, f"total_goals is {ns['total_goals']!r}, but it should be {want[0]}. Did you set it to 0 before the loops?")
+    if ns["zero_matches"] != want[1]:
+        return _r(False, f"zero_matches is {ns['zero_matches']!r}, but 3 matches ended with 0 goals.")
+    if re.search(r"\bsum\s*\(", code):
+        return _r(False, "Your answers are right, but the question asks you to use two loops, not sum().")
+    alt = _swap(code, "goals", "[[5, 0, 0, 1], [0, 2, 3, 0]]")
+    if alt is None:
+        return _r(False, "Keep the starting lines for goals.")
+    ns2 = _run_alt(alt)
+    if (ns2.get("total_goals"), ns2.get("zero_matches")) != _q3([[5, 0, 0, 1], [0, 2, 3, 0]]):
+        return _r(False, HARDCODED)
+    return _r(True, "Correct! Your nested loops also work for a table of a different size.")
+
+# ---------- Question 6 ----------
+def _q6(films):
+    best = films[0]
+    for f in films[1:]:
+        if f[2] > best[2]:
+            best = f
+    return best[1]
+
+def check_q6(code):
+    ns = _run(code)
+    if "longest_title" not in ns:
+        return _r(False, "No variable called longest_title was found. Check the spelling.")
+    g = ns["longest_title"]
+    if isinstance(g, list):
+        return _r(False, f"longest_title is the whole record {g!r}. Store just the title: field 1.")
+    if g == 105:
+        return _r(False, "longest_title is 105: that is the running time. Store the title, field 1, instead.")
+    if g != "Coco":
+        return _r(False, f"longest_title is {g!r}, but the longest film is Coco (105 minutes).")
+    if re.search(r"\bmax\s*\(", code):
+        return _r(False, "Your answer is right, but the question asks you to use the find-the-largest pattern, not max().")
+    test = [["A1", "Short", 80], ["A2", "Long", 150], ["A3", "Mid", 120], ["A4", "Also long", 150]]
+    alt = _swap(code, "films", repr(test))
+    if alt is None:
+        return _r(False, "Keep the starting lines for films.")
+    if _run_alt(alt).get("longest_title") != _q6(test):
+        return _r(False, HARDCODED + " Also check you use > so the first of two equal films is kept.")
+    return _r(True, "Correct! You kept the best record so far and stored its title. It also works for a different list of films.")
+
+# ---------- Question 9 ----------
+Q9_TESTS = [
+    ([[7, 9, 6], [8, 5, 10], [6, 8, 9], [9, 7, 8]], 1),
+    ([[7, 9, 6], [8, 5, 10], [6, 8, 9], [9, 7, 8]], 0),
+    ([[7, 9, 6], [8, 5, 10], [6, 8, 9], [9, 7, 8]], 2),
+    ([[4, 10]], 1),
+    ([[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]], 4),
+]
+
+def check_q9(code):
+    ns = _run(code)
+    fn = ns.get("class_average")
+    if not callable(fn):
+        return _r(False, "No subroutine called class_average was found. Keep the def class_average(p_marks, p_col): line.")
+    for grid, col in Q9_TESTS:
+        got, err = _call(fn, grid, col)
+        if err:
+            return _r(False, f"class_average({grid}, {col}) caused an error:\n{err}")
+        want = sum(r[col] for r in grid) / len(grid)
+        if got is None:
+            return _r(False, "class_average() returned None. Use return, not print.")
+        if not isinstance(got, (int, float)) or abs(got - want) > 1e-9:
+            hint = ""
+            if isinstance(got, (int, float)):
+                row_avg = sum(grid[col]) / len(grid[col]) if col < len(grid) else None
+                if row_avg is not None and abs(got - row_avg) < 1e-9:
+                    hint = "\nThat is the average of a ROW. A column means row[p_col] for every row."
+                elif abs(got - want * len(grid)) < 1e-9:
+                    hint = "\nThat is the total. Divide by the number of rows, len(p_marks)."
+            return _r(False, f"class_average({grid}, {col})\nExpected: {want}\nYours:    {got!r}{hint}")
+    return _r(True, f"Correct! class_average passed all {len(Q9_TESTS)} tests, including a table with one row and a table with five columns.")
+
+# ---------- Question 10 ----------
+def _q10(items):
+    lo = hi = items[0]
+    for it in items[1:]:
+        if it[2] < lo[2]:
+            lo = it
+        if it[2] > hi[2]:
+            hi = it
+    return (lo[1], hi[1])
+
+Q10_TESTS = [
+    [["P1", "Pen", 1.2], ["P2", "Ruler", 0.8], ["P3", "Glue", 2.5], ["P4", "Tape", 1.9]],
+    [["A1", "Apple", 0.5]],
+    [["B1", "Bag", 3.0], ["B2", "Box", 3.0], ["B3", "Bin", 3.0]],
+    [["C1", "Cap", 9.99], ["C2", "Cup", 1.5], ["C3", "Can", 1.5], ["C4", "Cot", 9.99]],
+    [["D1", "Dish", 4.0], ["D2", "Drum", 12.0]],
+]
+
+def check_q10(code):
+    ns = _run(code)
+    fn = ns.get("price_range")
+    if not callable(fn):
+        return _r(False, "No subroutine called price_range was found. Keep the def price_range(p_items): line.")
+    for items in Q10_TESTS:
+        got, err = _call(fn, items)
+        if err:
+            return _r(False, f"price_range({items}) caused an error:\n{err}")
+        want = _q10(items)
+        if got is None:
+            return _r(False, "price_range() returned None. Use return, not print.")
+        if isinstance(got, list) and tuple(got) == want:
+            return _r(False, "The names are right, but they must be returned as a TUPLE: use round brackets.")
+        if got != want:
+            hint = ""
+            if isinstance(got, tuple) and len(got) == 2 and got == (want[1], want[0]):
+                hint = "\nThe two names are the wrong way round: cheapest first, then most expensive."
+            elif items is Q10_TESTS[2] or items is Q10_TESTS[3]:
+                hint = "\nWhen prices are equal, keep the FIRST item: use < and >, not <= and >=."
+            return _r(False, f"price_range({items})\nExpected: {want!r}\nYours:    {got!r}{hint}")
+    return _r(True, f"Correct! price_range passed all {len(Q10_TESTS)} tests, including a single item and ties on price.")
+
+CHECKS = {"q3": check_q3, "q6": check_q6, "q9": check_q9, "q10": check_q10}
+
+def verify(cid, code):
+    try:
+        return CHECKS[cid](code)
+    except StudentError as e:
+        return _r(False, "Your code has an error, so it could not be checked:\n" + str(e))
+    except AltError as e:
+        return _r(False, str(e))
+</script>
+
+<script>
+
+
+
+(function () {
+  const statusEl = document.getElementById("py-status");
+  let pyodidePromise = null;
+
+  /* ---------- Python ---------- */
+  function getPython() {
+    if (!pyodidePromise) {
+      if (typeof loadPyodide === "undefined") {
+        statusEl.textContent = "⚠️ Python could not load. Check your internet connection and refresh the page.";
+        return Promise.reject(new Error("Pyodide script not loaded"));
+      }
+      pyodidePromise = loadPyodide().then((py) => {
+        py.runPython(document.getElementById("checker").textContent);
+        statusEl.textContent = "✅ Python is ready. Press Run (or Ctrl + Enter) in any sandbox.";
+        return py;
+      }).catch((err) => {
+        statusEl.textContent = "⚠️ Python could not load. Check your internet connection and refresh the page.";
+        pyodidePromise = null;
+        throw err;
+      });
+    }
+    return pyodidePromise;
+  }
+
+  function buildSandbox(box) {
+    const textarea = box.querySelector("textarea");
+    const starter = textarea.value;
+    const checkId = box.dataset.check;
+
+    const head = document.createElement("div");
+    head.className = "sandbox-head";
+    head.textContent = "🐍 Python Sandbox";
+    box.insertBefore(head, textarea);
+
+    const buttons = document.createElement("div");
+    buttons.className = "buttons";
+    const runBtn = document.createElement("button");
+    runBtn.className = "run";
+    runBtn.textContent = "▶ Run";
+    buttons.appendChild(runBtn);
+
+    let checkBtn = null;
+    if (checkId) {
+      checkBtn = document.createElement("button");
+      checkBtn.className = "check";
+      checkBtn.textContent = "✔ " + (box.dataset.verify || "Check");
+      buttons.appendChild(checkBtn);
+    }
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "reset";
+    resetBtn.textContent = "↺ Reset";
+    buttons.appendChild(resetBtn);
+    box.appendChild(buttons);
+
+    const output = document.createElement("pre");
+    output.className = "output";
+    output.textContent = "Output will appear here.";
+    box.appendChild(output);
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+    feedback.setAttribute("role", "status");
+    box.appendChild(feedback);
+
+    function setBusy(busy) {
+      runBtn.disabled = busy;
+      if (checkBtn) checkBtn.disabled = busy;
+    }
+
+    async function run() {
+      setBusy(true);
+      output.classList.remove("error");
+      feedback.className = "feedback";
+      output.textContent = "Running…";
+      let printed = "";
+      try {
+        const py = await getPython();
+        py.setStdout({ batched: (s) => { printed += s + "\n"; } });
+        const err = py.globals.get("run_student")(textarea.value);
+        if (err) {
+          output.classList.add("error");
+          output.textContent = (printed ? printed + "\n" : "") + err;
+        } else {
+          output.textContent = printed || "(Your code ran but did not print anything.)";
+        }
+      } catch (e) {
+        output.classList.add("error");
+        output.textContent = "Python is not available yet. Refresh the page and try again.";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function check() {
+      setBusy(true);
+      feedback.className = "feedback";
+      try {
+        const py = await getPython();
+        const res = JSON.parse(py.globals.get("verify")(checkId, textarea.value));
+        feedback.textContent = (res.ok ? "✅ " : "❌ ") + res.msg;
+        feedback.className = "feedback " + (res.ok ? "pass" : "fail");
+      } catch (e) {
+        feedback.textContent = "❌ Python is not available yet. Refresh the page and try again.";
+        feedback.className = "feedback fail";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    runBtn.addEventListener("click", run);
+    if (checkBtn) checkBtn.addEventListener("click", check);
+    resetBtn.addEventListener("click", () => {
+      textarea.value = starter;
+      output.classList.remove("error");
+      output.textContent = "Output will appear here.";
+      feedback.className = "feedback";
+    });
+
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = textarea.selectionStart, end = textarea.selectionEnd;
+        textarea.value = textarea.value.slice(0, s) + "    " + textarea.value.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = s + 4;
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        run();
+      }
+    });
+  }
+
+  document.querySelectorAll(".sandbox").forEach(buildSandbox);
+  getPython().catch(() => {});
+})();
+
+/* ---------- Answer boxes: saved in this browser, and copied all at once ---------- */
+(function () {
+  const KEY = "develop-u208-2d-lists-records-tuples-answers";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  const boxes = document.querySelectorAll("textarea.ans");
+  boxes.forEach((b) => {
+    if (saved[b.dataset.q]) b.value = saved[b.dataset.q];
+    b.addEventListener("input", () => {
+      saved[b.dataset.q] = b.value;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+  const msg = document.getElementById("copy-msg");
+
+  function gather() {
+    const parts = ["Develop Task: 2D Lists, Records and Tuples", ""];
+    for (let n = 1; n <= 10; n++) {
+      const box = document.querySelector('textarea.ans[data-q="' + n + '"]');
+      const sandbox = document.querySelector('.sandbox[data-q="' + n + '"] textarea');
+      let text = box ? box.value.trim() : (sandbox ? sandbox.value.trim() : "");
+      parts.push("Question " + n + (sandbox && !box ? " (my code)" : "") + ":");
+      parts.push(text || "(no answer yet)");
+      parts.push("");
+    }
+    return parts.join("\n");
+  }
+
+  document.getElementById("copy-all").addEventListener("click", async () => {
+    const text = gather();
+    try {
+      await navigator.clipboard.writeText(text);
+      msg.textContent = "✅ Copied! Paste your answers into Canvas or your notes.";
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      document.body.removeChild(ta);
+      msg.textContent = ok ? "✅ Copied! Paste your answers into Canvas or your notes."
+                           : "⚠️ Your browser blocked copying. Select your answers and copy them by hand.";
+    }
+  });
+
+  document.getElementById("clear-all").addEventListener("click", () => {
+    if (!boxes.length) return;
+    boxes.forEach((b) => { b.value = ""; });
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    msg.textContent = "Your answer boxes have been cleared.";
+  });
+})();
+
+/* ---------- Show answer: unlocks after the student has had a go ---------- */
+(function () {
+  const KEY = "develop-u208-2d-lists-records-tuples-unlocked";
+  let unlocked = {};
+  try { unlocked = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { unlocked = {}; }
+
+  function unlock(q) {
+    const d = document.querySelector('details.reveal[data-q="' + q + '"]');
+    if (!d || !d.classList.contains("locked")) return;
+    d.classList.remove("locked", "show-note");
+    unlocked[q] = true;
+    try { localStorage.setItem(KEY, JSON.stringify(unlocked)); } catch (e) {}
+  }
+
+  document.querySelectorAll("details.reveal").forEach((d) => {
+    if (unlocked[d.dataset.q]) d.classList.remove("locked");
+    d.querySelector("summary").addEventListener("click", (e) => {
+      if (d.classList.contains("locked")) {
+        e.preventDefault();
+        d.classList.add("show-note");
+      }
+    });
+  });
+
+  // Writing in the answer box unlocks that question
+  document.querySelectorAll("textarea.ans").forEach((b) => {
+    b.addEventListener("input", () => { if (b.value.trim()) unlock(b.dataset.q); });
+    if (b.value.trim()) unlock(b.dataset.q);
+  });
+
+  // Pressing Run or Check in a question unlocks it
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button.run, button.check");
+    if (!btn) return;
+    const q = btn.closest(".question");
+    const d = q && q.querySelector("details.reveal");
+    if (d) unlock(d.dataset.q);
+  });
+})();
+</script>
+</body>
+</html>
